@@ -1,9 +1,9 @@
 # AUREX AI
 
-A general-purpose personal assistant MVP built with Python and Streamlit. It includes an AI chat interface, searchable notes, and a simple task list.
+A general-purpose personal assistant MVP built with Python and Streamlit. It includes a Gemini-powered chat interface, searchable notes, and a simple task list.
 
 ## Features
-- Chat interface using an OpenAI-compatible Chat Completions API
+- Chat interface using the Google Gemini Developer API
 - Save, search and delete notes
 - Add, complete and delete tasks
 - Simple settings and privacy guidance
@@ -13,16 +13,15 @@ A general-purpose personal assistant MVP built with Python and Streamlit. It inc
 2. Install dependencies: `pip install -r requirements.txt`
 3. Start the app: `streamlit run app.py`
 
-## Configure AI
+## Configure Gemini
 In Streamlit Community Cloud, open the app's Settings → Secrets and add:
 
 ```toml
-OPENAI_API_KEY = "your-api-key"
-OPENAI_MODEL = "gpt-4o-mini"
-OPENAI_BASE_URL = "https://api.openai.com/v1"
+GEMINI_API_KEY = "your-gemini-api-key"
+GEMINI_MODEL = "gemini-3.8-flash"
 ```
 
-An API key and API billing/credits are separate from a ChatGPT subscription. You can run the app without an API key, but AI chat will not answer until a valid key is configured.
+Create/manage a key in [Google AI Studio](https://aistudio.google.com/apikey). Never commit your key to GitHub or share it in chat. API access is subject to Google's model availability, quotas and pricing.
 
 ## Data storage and limitations
 Notes and tasks use a local SQLite database. Streamlit Community Cloud's local filesystem is not guaranteed to persist across restarts or redeployments, so this MVP is not suitable as the only copy of important data. Do not store passwords or highly sensitive information.
