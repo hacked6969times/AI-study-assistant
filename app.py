@@ -36,29 +36,49 @@ def get_secret(name, default=""):
         return os.getenv(name, default)
 
 def ask_ai(messages):
-    api_key = get_secret("OPENAI_API_KEY")
-    base_url = get_secret("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = get_secret("OPENAI_MODEL", "gpt-4o-mini")
+    api_key = get_secret("GEMINI_API_KEY")
+    model = get_secret("GEMINI_MODEL", "gemini-3.8-flash")
     if not api_key:
-        return None, "AI chat needs an API key. Add OPENAI_API_KEY in Streamlit app Settings → Secrets. A ChatGPT subscription is not an API key."
+        return None, "Gemini chat needs an API key. Add GEMINI_API_KEY in Streamlit app Settings → Secrets."
+    system_text = next((m["content"] for m in messages if m["role"] == "system"), "")
+    contents = []
+    for message in messages:
+        if message["role"] == "system":
+            continue
+        role = "model" if message["role"] == "assistant" else "user"
+        contents.append({"role": role, "parts": [{"text": message["content"]}]})
+    if not contents:
+        return None, "Enter a message to start chatting."
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_text}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.5, "maxOutputTokens": 2048}
+    }
     try:
         response = requests.post(
-            base_url + "/chat/completions",
-            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
-            json={"model": model, "messages": messages, "temperature": 0.5},
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json=payload,
             timeout=60,
         )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"], None
+        if not response.ok:
+            try:
+                detail = response.json().get("error", {}).get("message", response.text[:500])
+            except ValueError:
+                detail = response.text[:500]
+            return None, "Gemini API error (" + str(response.status_code) + "): " + str(detail)
+        data = response.json()
+        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        answer = "".join(part.get("text", "") for part in parts if part.get("text"))
+        if not answer:
+            return None, "Gemini returned no text. Try asking in a different way."
+        return answer, None
     except requests.RequestException as exc:
-        detail = ""
-        try:
-            detail = exc.response.text[:500] if exc.response is not None else str(exc)
-        except Exception:
-            detail = str(exc)
-        return None, "AI request failed: " + detail
-    except (KeyError, IndexError, ValueError):
-        return None, "The AI provider returned an unexpected response."
+        return None, "Could not reach Gemini: " + str(exc)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None, "Gemini returned an unexpected response."
+
 
 st.title("✦ AUREX AI")
 st.caption("Your personal assistant for learning, building, research and everyday work.")
