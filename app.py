@@ -176,10 +176,10 @@ elif page == "Tasks":
             st.rerun()
 
 elif page == "Settings":
-    st.subheader("AI connection")
-    st.write("AUREX uses an OpenAI-compatible API endpoint. Add these values in your Streamlit app's Secrets settings:")
-    st.code('OPENAI_API_KEY = "your-api-key"\nOPENAI_MODEL = "gpt-4o-mini"\nOPENAI_BASE_URL = "https://api.openai.com/v1"')
-    st.info("Your ChatGPT plan does not automatically include API credits. API usage may be billed separately.")
+    st.subheader("Gemini AI connection")
+    st.write("Add your Google AI Studio key in your Streamlit app's Settings → Secrets:")
+    st.code('GEMINI_API_KEY = "your-gemini-api-key"\nGEMINI_MODEL = "gemini-3.8-flash"')
+    st.info("Keep your API key private. Gemini API usage is subject to Google's quotas and pricing.")
     st.subheader("Data and privacy")
     st.write("Notes and tasks are stored in a local SQLite database beside this app. Streamlit Community Cloud storage may reset when the app restarts or redeploys. Do not enter passwords, financial secrets or other highly sensitive information.")
     st.write("AUREX does not currently perform external actions, send messages, browse websites or run background agents. It is a chat-and-organize MVP.")
